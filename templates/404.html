@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}{{ message }}{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="content-area">
+        <div class="error-page">
+            <h1>404</h1>
+            <h2>{{ message or 'Page Not Found' }}</h2>
+            <p>The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
+            <a href="{{ url_for('home') }}" class="btn btn-primary">Go to Home Page</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

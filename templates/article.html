@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article['title'] }}{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="content-area">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('category', slug=article['category_slug']) }}">{{ article['category_name'] }}</a>
+            <span>/</span>
+            <span>{{ article['title'] }}</span>
+        </div>
+
+        <!-- Article Content -->
+        <div class="article-content">
+            <h1>{{ article['title'] }}</h1>
+
+            <div class="article-meta">
+                <span class="category-tag">{{ article['category_name'] }}</span>
+                <span class="difficulty-badge difficulty-{{ article['difficulty'] }}">{{ article['difficulty'] }}</span>
+                <span><i class="fas fa-eye"></i> {{ article['views'] + 1 }} views</span>
+                <span><i class="fas fa-thumbs-up"></i> <span id="like-count">{{ article['likes'] }}</span> likes</span>
+                <span><i class="fas fa-calendar"></i> {{ article['last_updated'] }}</span>
+            </div>
+
+            <!-- Complexity Info -->
+            {% if article['time_complexity'] or article['space_complexity'] %}
+            <div class="complexity-info">
+                {% if article['time_complexity'] %}
+                <div class="complexity-item">
+                    <span class="complexity-label">Time Complexity</span>
+                    <span class="complexity-value">{{ article['time_complexity'] }}</span>
+                </div>
+                {% endif %}
+                {% if article['space_complexity'] %}
+                <div class="complexity-item">
+                    <span class="complexity-label">Space Complexity</span>
+                    <span class="complexity-value">{{ article['space_complexity'] }}</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Article Body -->
+            <div class="article-body">
+                {{ article['content'] | safe }}
+            </div>
+
+            <!-- Code Examples -->
+            {% set has_code = article['code_python'] or article['code_cpp'] or article['code_java'] or article['code_javascript'] %}
+            {% if has_code %}
+            <div class="code-section">
+                <h2>Implementation</h2>
+                <div class="code-tabs">
+                    {% if article['code_python'] %}
+                    <button class="code-tab active" data-tab="python">Python</button>
+                    {% endif %}
+                    {% if article['code_cpp'] %}
+                    <button class="code-tab {% if not article['code_python'] %}active{% endif %}" data-tab="cpp">C++</button>
+                    {% endif %}
+                    {% if article['code_java'] %}
+                    <button class="code-tab {% if not article['code_python'] and not article['code_cpp'] %}active{% endif %}" data-tab="java">Java</button>
+                    {% endif %}
+                    {% if article['code_javascript'] %}
+                    <button class="code-tab {% if not article['code_python'] and not article['code_cpp'] and not article['code_java'] %}active{% endif %}" data-tab="javascript">JavaScript</button>
+                    {% endif %}
+                </div>
+
+                {% if article['code_python'] %}
+                <div class="code-panel active" data-panel="python">
+                    <div class="code-panel-header">
+                        <span>Python</span>
+                        <button class="copy-btn">Copy Code</button>
+                    </div>
+                    <pre><code>{{ article['code_python'] }}</code></pre>
+                </div>
+                {% endif %}
+
+                {% if article['code_cpp'] %}
+                <div class="code-panel {% if not article['code_python'] %}active{% endif %}" data-panel="cpp">
+                    <div class="code-panel-header">
+                        <span>C++</span>
+                        <button class="copy-btn">Copy Code</button>
+                    </div>
+                    <pre><code>{{ article['code_cpp'] }}</code></pre>
+                </div>
+                {% endif %}
+
+                {% if article['code_java'] %}
+                <div class="code-panel {% if not article['code_python'] and not article['code_cpp'] %}active{% endif %}" data-panel="java">
+                    <div class="code-panel-header">
+                        <span>Java</span>
+                        <button class="copy-btn">Copy Code</button>
+                    </div>
+                    <pre><code>{{ article['code_java'] }}</code></pre>
+                </div>
+                {% endif %}
+
+                {% if article['code_javascript'] %}
+                <div class="code-panel {% if not article['code_python'] and not article['code_cpp'] and not article['code_java'] %}active{% endif %}" data-panel="javascript">
+                    <div class="code-panel-header">
+                        <span>JavaScript</span>
+                        <button class="copy-btn">Copy Code</button>
+                    </div>
+                    <pre><code>{{ article['code_javascript'] }}</code></pre>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Article Actions -->
+            <div class="article-actions">
+                <button id="like-btn" data-article-id="{{ article['id'] }}">
+                    <i class="fas fa-thumbs-up"></i>
+                    <span>Like</span>
+                </button>
+                <button onclick="window.print()">
+                    <i class="fas fa-print"></i>
+                    <span>Print</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Related Articles -->
+        {% if related %}
+        <div class="card">
+            <h3>Related Articles</h3>
+            <ul class="sidebar-list">
+                {% for rel in related %}
+                <li>
+                    <a href="{{ url_for('article', slug=rel['slug']) }}">
+                        {{ rel['title'] }}
+                        <span class="difficulty-badge difficulty-{{ rel['difficulty'] }}">{{ rel['difficulty'] }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Comments Section -->
+        <div class="comments-section">
+            <h3>Comments ({{ comments | length }})</h3>
+
+            <div id="comments-list">
+                {% for comment in comments %}
+                <div class="comment">
+                    <div class="comment-header">
+                        <div class="comment-avatar">{{ comment['username'][0] | upper }}</div>
+                        <div>
+                            <div class="comment-username">{{ comment['username'] }}</div>
+                            <div class="comment-date">{{ comment['created_at'] }}</div>
+                        </div>
+                    </div>
+                    <div class="comment-body">{{ comment['content'] }}</div>
+                    <div class="comment-actions">
+                        <button><i class="fas fa-thumbs-up"></i> {{ comment['likes'] }}</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Comment Form -->
+            <form id="comment-form" class="comment-form" data-article-id="{{ article['id'] }}">
+                <input type="text" id="comment-username" placeholder="Your username" required>
+                <textarea id="comment-content" placeholder="Write a comment..." required></textarea>
+                <button type="submit" class="btn btn-primary">Post Comment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-widget">
+            <h3>Article Info</h3>
+            <ul class="sidebar-list">
+                <li><strong>Category:</strong> {{ article['category_name'] }}</li>
+                <li><strong>Difficulty:</strong> {{ article['difficulty'] }}</li>
+                <li><strong>Last Updated:</strong> {{ article['last_updated'] }}</li>
+                {% if article['time_complexity'] %}
+                <li><strong>Time:</strong> {{ article['time_complexity'] }}</li>
+                {% endif %}
+                {% if article['space_complexity'] %}
+                <li><strong>Space:</strong> {{ article['space_complexity'] }}</li>
+                {% endif %}
+            </ul>
+        </div>
+
+        {% if related %}
+        <div class="sidebar-widget">
+            <h3>Related Topics</h3>
+            <ul class="sidebar-list">
+                {% for rel in related %}
+                <li><a href="{{ url_for('article', slug=rel['slug']) }}">{{ rel['title'] }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

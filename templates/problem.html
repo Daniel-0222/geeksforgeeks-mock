@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}{{ problem['title'] }}{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="content-area">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('practice') }}">Practice</a>
+            <span>/</span>
+            <span>{{ problem['title'] }}</span>
+        </div>
+
+        <!-- Problem Content -->
+        <div class="problem-content">
+            <h1>{{ problem['title'] }}</h1>
+
+            <div class="problem-stats">
+                <div class="problem-stat">
+                    <span class="problem-stat-label">Difficulty</span>
+                    <span class="problem-stat-value">
+                        <span class="difficulty-badge difficulty-{{ problem['difficulty'] }}">{{ problem['difficulty'] }}</span>
+                    </span>
+                </div>
+                <div class="problem-stat">
+                    <span class="problem-stat-label">Submissions</span>
+                    <span class="problem-stat-value">{{ "{:,}".format(problem['submissions']) }}</span>
+                </div>
+                <div class="problem-stat">
+                    <span class="problem-stat-label">Accuracy</span>
+                    <span class="problem-stat-value">{{ "%.1f"|format(problem['accuracy']) }}%</span>
+                </div>
+                <div class="problem-stat">
+                    <span class="problem-stat-label">Status</span>
+                    <span class="problem-stat-value">
+                        {% if problem['solved'] %}
+                        <span class="solved-icon"><i class="fas fa-check-circle"></i> Solved</span>
+                        {% else %}
+                        <span class="unsolved-icon"><i class="far fa-circle"></i> Unsolved</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Problem Statement -->
+            <div class="problem-section">
+                <h3>Problem Statement</h3>
+                <p>{{ problem['problem_statement'] }}</p>
+            </div>
+
+            <!-- Input Format -->
+            {% if problem['input_format'] %}
+            <div class="problem-section">
+                <h3>Input Format</h3>
+                <p>{{ problem['input_format'] }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Output Format -->
+            {% if problem['output_format'] %}
+            <div class="problem-section">
+                <h3>Output Format</h3>
+                <p>{{ problem['output_format'] }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Example -->
+            <div class="problem-section">
+                <h3>Example</h3>
+                <div class="problem-example">
+                    <strong>Input:</strong> {{ problem['sample_input'] }}<br>
+                    <strong>Output:</strong> {{ problem['sample_output'] }}
+                </div>
+                {% if problem['explanation'] %}
+                <p style="margin-top: 8px;"><strong>Explanation:</strong> {{ problem['explanation'] }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Constraints -->
+            {% if problem['constraints'] %}
+            <div class="problem-section">
+                <h3>Constraints</h3>
+                <div class="problem-example">
+                    {% for constraint in problem['constraints'].split('\n') %}
+                    {{ constraint }}<br>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Tags -->
+            {% if tags %}
+            <div class="problem-section">
+                <h3>Tags</h3>
+                <div class="problem-tags">
+                    {% for t in tags %}
+                    <a href="{{ url_for('practice', tag=t['tag']) }}" class="problem-tag">{{ t['tag'] }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Company Tags -->
+            {% if problem['company_tags'] %}
+            <div class="problem-section">
+                <h3>Company Tags</h3>
+                <div class="problem-tags">
+                    {% for company in problem['company_tags'].split(',') %}
+                    <span class="problem-tag company-tag">{{ company.strip() }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-widget">
+            <h3>Problem Info</h3>
+            <ul class="sidebar-list">
+                <li><strong>Difficulty:</strong> {{ problem['difficulty'] }}</li>
+                <li><strong>Submissions:</strong> {{ "{:,}".format(problem['submissions']) }}</li>
+                <li><strong>Accuracy:</strong> {{ "%.1f"|format(problem['accuracy']) }}%</li>
+            </ul>
+        </div>
+
+        <div class="sidebar-widget">
+            <h3>Similar Problems</h3>
+            <ul class="sidebar-list">
+                <li><a href="{{ url_for('practice', difficulty=problem['difficulty']) }}">More {{ problem['difficulty'] }} Problems</a></li>
+                {% for t in tags[:3] %}
+                <li><a href="{{ url_for('practice', tag=t['tag']) }}">{{ t['tag'] }} Problems</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+</div>
+{% endblock %}

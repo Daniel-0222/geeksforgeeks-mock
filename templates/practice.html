@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Problems{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="content-area">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span>/</span>
+            <span>Practice</span>
+        </div>
+
+        <div class="problems-header">
+            <h1 style="font-size: 1.6rem;">Practice Problems</h1>
+        </div>
+
+        <!-- Filters -->
+        <form method="GET" action="{{ url_for('practice') }}">
+            <div class="problems-filters">
+                <select name="difficulty" class="filter-select">
+                    <option value="">All Difficulties</option>
+                    <option value="Easy" {% if difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                    <option value="Medium" {% if difficulty == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="Hard" {% if difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                </select>
+
+                <select name="tag" class="filter-select">
+                    <option value="">All Tags</option>
+                    {% for t in all_tags %}
+                    <option value="{{ t['tag'] }}" {% if tag == t['tag'] %}selected{% endif %}>{{ t['tag'] }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;">Filter</button>
+            </div>
+        </form>
+
+        <!-- Problems Table -->
+        {% if problems %}
+        <table class="problems-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">Status</th>
+                    <th>Title</th>
+                    <th>Difficulty</th>
+                    <th>Submissions</th>
+                    <th>Accuracy</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for problem in problems %}
+                <tr>
+                    <td>
+                        {% if problem['solved'] %}
+                        <span class="solved-icon"><i class="fas fa-check-circle"></i></span>
+                        {% else %}
+                        <span class="unsolved-icon"><i class="far fa-circle"></i></span>
+                        {% endif %}
+                    </td>
+                    <td class="problem-title">
+                        <a href="{{ url_for('problem', slug=problem['slug']) }}">{{ problem['title'] }}</a>
+                    </td>
+                    <td>
+                        <span class="difficulty-badge difficulty-{{ problem['difficulty'] }}">{{ problem['difficulty'] }}</span>
+                    </td>
+                    <td>{{ "{:,}".format(problem['submissions']) }}</td>
+                    <td>{{ "%.1f"|format(problem['accuracy']) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="{{ url_for('practice', page=page-1, difficulty=difficulty, tag=tag) }}"><i class="fas fa-chevron-left"></i> Prev</a>
+            {% endif %}
+
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                <span class="active">{{ p }}</span>
+                {% else %}
+                <a href="{{ url_for('practice', page=p, difficulty=difficulty, tag=tag) }}">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page < total_pages %}
+            <a href="{{ url_for('practice', page=page+1, difficulty=difficulty, tag=tag) }}">Next <i class="fas fa-chevron-right"></i></a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="no-results">
+            <i class="fas fa-clipboard-list"></i>
+            <h2>No problems found</h2>
+            <p>Try adjusting your filters.</p>
+            <a href="{{ url_for('practice') }}" class="btn btn-primary" style="margin-top: 12px;">View All Problems</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-widget">
+            <h3>Problem Stats</h3>
+            <ul class="sidebar-list">
+                <li>
+                    <a href="{{ url_for('practice', difficulty='Easy') }}">
+                        <span class="difficulty-badge difficulty-Easy">Easy</span>
+                        Easy Problems
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('practice', difficulty='Medium') }}">
+                        <span class="difficulty-badge difficulty-Medium">Medium</span>
+                        Medium Problems
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('practice', difficulty='Hard') }}">
+                        <span class="difficulty-badge difficulty-Hard">Hard</span>
+                        Hard Problems
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-widget">
+            <h3>Popular Tags</h3>
+            <div class="problem-tags">
+                {% for t in all_tags[:15] %}
+                <a href="{{ url_for('practice', tag=t['tag']) }}" class="problem-tag">{{ t['tag'] }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}A Computer Science Portal{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="content-area">
+        <!-- Hero Banner -->
+        <div class="hero">
+            <h1>A Computer Science Portal for Geeks</h1>
+            <p>A well-written, well-thought, and well-explained computer science and programming articles, quizzes and practice problems.</p>
+        </div>
+
+        <!-- Categories Grid -->
+        <div class="section-header">
+            <h2>Explore Categories</h2>
+        </div>
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('category', slug=cat['slug']) }}" class="category-card">
+                <div class="category-icon">
+                    <i class="{{ cat['icon'] }}"></i>
+                </div>
+                <div class="category-info">
+                    <h3>{{ cat['name'] }}</h3>
+                    <p>{{ cat['article_count'] }} articles</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Recent Articles -->
+        <div class="section-header">
+            <h2>Recent Articles</h2>
+        </div>
+        {% for article in recent_articles %}
+        <div class="card">
+            <h3><a href="{{ url_for('article', slug=article['slug']) }}">{{ article['title'] }}</a></h3>
+            <div class="article-meta">
+                <span class="category-tag">{{ article['category_name'] }}</span>
+                <span class="difficulty-badge difficulty-{{ article['difficulty'] }}">{{ article['difficulty'] }}</span>
+                <span><i class="fas fa-eye"></i> {{ article['views'] }}</span>
+                <span><i class="fas fa-thumbs-up"></i> {{ article['likes'] }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <!-- Popular Articles -->
+        <div class="sidebar-widget">
+            <h3>Popular Articles</h3>
+            <ul class="sidebar-list">
+                {% for article in popular_articles %}
+                <li>
+                    <a href="{{ url_for('article', slug=article['slug']) }}">
+                        {{ article['title'] }}
+                        <span class="sidebar-count">{{ article['views'] }} views</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="sidebar-widget">
+            <h3>Quick Links</h3>
+            <ul class="sidebar-list">
+                <li><a href="{{ url_for('practice') }}"><i class="fas fa-code"></i> Practice Problems</a></li>
+                <li><a href="{{ url_for('practice', difficulty='Easy') }}"><i class="fas fa-star"></i> Easy Problems</a></li>
+                <li><a href="{{ url_for('practice', difficulty='Medium') }}"><i class="fas fa-star-half-alt"></i> Medium Problems</a></li>
+                <li><a href="{{ url_for('practice', difficulty='Hard') }}"><i class="fas fa-fire"></i> Hard Problems</a></li>
+            </ul>
+        </div>
+
+        <!-- Categories List -->
+        <div class="sidebar-widget">
+            <h3>All Categories</h3>
+            <ul class="sidebar-list">
+                {% for cat in categories %}
+                <li>
+                    <a href="{{ url_for('category', slug=cat['slug']) }}">
+                        <i class="{{ cat['icon'] }}"></i>
+                        {{ cat['name'] }}
+                        <span class="sidebar-count">{{ cat['article_count'] }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+</div>
+{% endblock %}
